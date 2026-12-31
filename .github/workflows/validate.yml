@@ -1,0 +1,17 @@
+name: validate
+on: {push: {branches: ['validate/**']}}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy: {fail-fast: false, matrix: {src: [upstream, fixed]}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - if: matrix.src == 'upstream'
+        run: |
+          git fetch --depth=1 origin master && git checkout FETCH_HEAD -- src
+      - run: npx --yes tsx validation/check.ts
+      - if: matrix.src == 'fixed'
+        run: rm -r validation && npx --yes -p typescript@4.4 tsc --noEmit -p . && echo "RESULT tsc ok"

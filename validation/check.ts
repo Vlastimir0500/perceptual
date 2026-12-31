@@ -1,0 +1,11 @@
+import { amplitudeToPerceptual as a2p, perceptualToAmplitude as p2a } from '../src/index';
+let bad = 0;
+const eq = (n: string, got: number, want: number) => { const ok = Math.abs(got - want) < 1e-9; if (!ok) bad++; console.log('RESULT', ok ? 'ok  ' : 'FAIL', n, got, want); };
+eq('0.001', a2p(0.001), 0);
+eq('0.1 of 100', a2p(0.1, 100), 0);
+eq('0.01, range 30', a2p(0.01, 1, 30), 0);
+eq('at range', a2p(Math.pow(10, -50 / 20)), 0);
+eq('0', a2p(0), 0); eq('1', a2p(1), 1);
+let rt = 0; for (let i = 1; i <= 200; i++) if (Math.abs(a2p(p2a(i, 100), 100) - i) > 1e-9) rt++;
+eq('round trips that differ, 1 to 200%', rt, 0);
+process.exit(bad ? 1 : 0);
