@@ -72,7 +72,8 @@ export function amplitudeToPerceptual(
   if (db > 0) {
     perceptual = db / boostRange + 1;
   } else {
-    perceptual = (range + db) / range;
+    // Amplitudes below the dynamic range are perceived as silent.
+    perceptual = Math.max(0, (range + db) / range);
   }
   return normalizedMax * perceptual;
 }
